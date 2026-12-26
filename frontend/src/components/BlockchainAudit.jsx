@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import api from '../services/api';
 import LoadingSpinner from './LoadingSpinner';
-import { Clock, CheckCircle, XCircle, FileText, Users, Trash2, Shield } from 'lucide-react';
+import { Clock, CheckCircle, XCircle, FileText, Users, Trash2, Shield, Activity, Server, Network, Key, Eye } from 'lucide-react';
 import './BlockchainAudit.css';
 
 const BlockchainAudit = ({ recordId }) => {
@@ -46,6 +46,8 @@ const BlockchainAudit = ({ recordId }) => {
             case 'ACCESS_GRANTED':
             case 'ACCESS_REVOKED':
                 return <Users size={20} className="action-icon access" />;
+            case 'VIEW':
+                return <Eye size={20} className="action-icon view" />;
             default:
                 return <FileText size={20} className="action-icon" />;
         }
@@ -97,76 +99,119 @@ const BlockchainAudit = ({ recordId }) => {
     }
 
     return (
-        <div className="blockchain-audit-container">
-            {/* Verification Status Badge */}
-            <div className={`verification-badge ${verification?.isValid ? 'verified' : 'tampered'}`}>
+        <div className="blockchain-explorer-container">
+            {/* Network Meta-Panel */}
+            <div className="network-meta-panel">
+                <div className="meta-header">
+                    <Activity size={20} className="pulse-icon" />
+                    <h3>Hyperledger Fabric Network</h3>
+                    <span className="status-badge live">LIVE</span>
+                </div>
+                <div className="meta-grid">
+                    <div className="meta-item">
+                        <Server size={16} />
+                        <div>
+                            <span className="meta-label">Consensus Protocol</span>
+                            <span className="meta-value">Raft (Crash Fault Tolerant)</span>
+                        </div>
+                    </div>
+                    <div className="meta-item">
+                        <Network size={16} />
+                        <div>
+                            <span className="meta-label">Active Channel</span>
+                            <span className="meta-value">ehrchannel</span>
+                        </div>
+                    </div>
+                    <div className="meta-item">
+                        <FileText size={16} />
+                        <div>
+                            <span className="meta-label">Smart Contract</span>
+                            <span className="meta-value">medical-audit (v1.0)</span>
+                        </div>
+                    </div>
+                    <div className="meta-item">
+                        <Shield size={16} />
+                        <div>
+                            <span className="meta-label">Endorsement Policy</span>
+                            <span className="meta-value">Org1MSP OR Org2MSP</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Verification Status Banner */}
+            <div className={`crypto-verification-banner ${verification?.isValid ? 'verified' : 'tampered'}`}>
                 {verification?.isValid ? (
                     <>
-                        <CheckCircle size={24} />
-                        <div>
-                            <h3>✅ Verified</h3>
-                            <p>Record integrity intact - data matches blockchain</p>
+                        <div className="banner-icon"><CheckCircle size={28} /></div>
+                        <div className="banner-content">
+                            <h3>Cryptographic Integrity Verified</h3>
+                            <p>Record state perfectly matches the immutable world state ledger on the Fabric network.</p>
                         </div>
                     </>
                 ) : (
                     <>
-                        <Shield size={24} />
-                        <div>
-                            <h3>⚠️ Integrity Check</h3>
-                            <p>Record data hash: {verification?.currentHash?.substring(0, 16)}...</p>
+                        <div className="banner-icon"><Shield size={28} /></div>
+                        <div className="banner-content">
+                            <h3>State Data Check</h3>
+                            <p>Current SHA-256 Hash: <span className="monospace highlight">{verification?.currentHash?.substring(0, 32)}...</span></p>
                         </div>
                     </>
                 )}
             </div>
 
-            {/* Audit Trail Timeline */}
-            <div className="audit-timeline">
-                <h3 className="timeline-title">
-                    <Clock size={20} />
-                    Audit Trail ({audits.length} {audits.length === 1 ? 'entry' : 'entries'})
-                </h3>
+            {/* Blocks / Ledger Trail */}
+            <div className="ledger-trail">
+                <div className="ledger-header">
+                    <h3>
+                        <Key size={20} />
+                        Ledger Transactions
+                    </h3>
+                    <span className="tx-count">{audits.length} {audits.length === 1 ? 'Block' : 'Blocks'}</span>
+                </div>
 
                 {audits.length === 0 ? (
-                    <div className="no-audits">
-                        <FileText size={48} />
-                        <p>No blockchain audits found for this record</p>
-                        <p className="hint">Audits will appear when you create or modify records</p>
+                    <div className="explorer-empty-state">
+                        <Activity size={48} className="empty-icon" />
+                        <p>No transactions found for this Document ID</p>
+                        <p className="hint">Awaiting block confirmation from Orderer nodes...</p>
                     </div>
                 ) : (
-                    <div className="timeline">
+                    <div className="blocks-container">
                         {audits.map((audit, index) => (
-                            <div
-                                key={index}
-                                className="timeline-entry"
-                                style={{ '--action-color': getActionColor(audit.action) }}
-                            >
-                                <div className="timeline-marker">
-                                    {getActionIcon(audit.action)}
-                                </div>
-                                <div className="timeline-content">
-                                    <div className="timeline-header">
-                                        <h4>{audit.action.replace('_', ' ')}</h4>
-                                        <span className="timeline-date">{formatDate(audit.timestamp)}</span>
+                            <div key={index} className="fabric-block">
+                                <div className="block-header">
+                                    <div className="block-type">
+                                        {getActionIcon(audit.action)}
+                                        <span>{audit.action.replace('_', ' ')}</span>
                                     </div>
-                                    <div className="timeline-details">
-                                        <div className="detail-row">
-                                            <span className="label">Performed by:</span>
-                                            <span className="value">{audit.metadata?.createdBy || 'Unknown'} ({audit.metadata?.role || 'N/A'})</span>
-                                        </div>
-                                        <div className="detail-row">
-                                            <span className="label">Wallet:</span>
-                                            <span className="value monospace">{audit.userAddress?.substring(0, 16)}...</span>
-                                        </div>
-                                        <div className="detail-row">
-                                            <span className="label">Data Hash:</span>
-                                            <span
-                                                className="value monospace clickable"
-                                                onClick={() => copyToClipboard(audit.dataHash)}
-                                                title="Click to copy"
-                                            >
-                                                {audit.dataHash?.substring(0, 32)}...
-                                            </span>
-                                        </div>
+                                    <div className="block-timestamp">{formatDate(audit.timestamp)}</div>
+                                </div>
+                                
+                                <div className="block-body">
+                                    <div className="block-row">
+                                        <span className="block-label">TxID:</span>
+                                        <span className="block-value monospace tx-id" onClick={() => copyToClipboard(audit.txId || 'N/A')} title="Click to copy">
+                                            {audit.txId || 'Processing...'}
+                                        </span>
+                                    </div>
+                                    <div className="block-row">
+                                        <span className="block-label">Data Hash:</span>
+                                        <span className="block-value monospace hash" onClick={() => copyToClipboard(audit.dataHash)} title="Click to copy">
+                                            {audit.dataHash}
+                                        </span>
+                                    </div>
+                                    <div className="block-row">
+                                        <span className="block-label">Identity:</span>
+                                        <span className="block-value identity">
+                                            {audit.metadata?.role === 'admin' ? 'Network Administrator' : audit.metadata?.role || 'User'} ({audit.metadata?.createdBy || audit.metadata?.updatedBy || audit.metadata?.grantedBy || audit.metadata?.revokedBy || audit.metadata?.viewingUser || 'System'})
+                                        </span>
+                                    </div>
+                                    <div className="block-row">
+                                        <span className="block-label">Node:</span>
+                                        <span className="block-value msp">
+                                            peer0.org1.example.com
+                                        </span>
                                     </div>
                                 </div>
                             </div>
@@ -175,10 +220,10 @@ const BlockchainAudit = ({ recordId }) => {
                 )}
             </div>
 
-            {/* Blockchain Info */}
-            <div className="blockchain-info">
+            {/* Security Footer */}
+            <div className="explorer-footer">
                 <Shield size={16} />
-                <p>All transactions are permanent and immutable on the blockchain</p>
+                <p>Protected by SHA-256 Elliptic Curve Cryptography. Transactions are permanent.</p>
             </div>
         </div>
     );

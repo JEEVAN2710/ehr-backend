@@ -14,3 +14,12 @@ yarn-error.log*
 *.swp
 *.swo
 *~
+
+# Private / confidential documents (do not push)
+development-docs/patent-material/
+
+# Java/Maven build output
+backend/notification-service/target/
+
+# Go vendored dependencies (restore with `go mod vendor`)
+backend/chaincode/medical-audit/vendor/

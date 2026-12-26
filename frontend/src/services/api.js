@@ -3,6 +3,7 @@ import { USER_ROLES, RECORD_TYPES } from '../utils/constants';
 
 // API Configuration
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+const API = `${API_BASE_URL}/api/v1`;
 
 
 // Dummy users data
@@ -156,7 +157,7 @@ const api = {
 
     // Register (Step 1)
     register: async (userData) => {
-        const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
+        const response = await fetch(`${API}/auth/register`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(userData)
@@ -168,7 +169,7 @@ const api = {
 
     // Verify OTP (Step 2)
     verifyOtp: async (email, otp) => {
-        const response = await fetch(`${API_BASE_URL}/api/auth/verify-otp`, {
+        const response = await fetch(`${API}/auth/verify-otp`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email, otp })
@@ -181,7 +182,7 @@ const api = {
 
     // Resend OTP
     resendOtp: async (email) => {
-        const response = await fetch(`${API_BASE_URL}/api/auth/resend-otp`, {
+        const response = await fetch(`${API}/auth/resend-otp`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email })
@@ -193,7 +194,7 @@ const api = {
 
     // Forgot Password
     forgotPassword: async (email) => {
-        const response = await fetch(`${API_BASE_URL}/api/auth/forgot-password`, {
+        const response = await fetch(`${API}/auth/forgot-password`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email })
@@ -212,7 +213,7 @@ const api = {
             body.email = identifier;
         }
 
-        const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+        const response = await fetch(`${API}/auth/login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(body)
@@ -229,7 +230,7 @@ const api = {
 
         /* REAL API CALL:
         const token = tokenManager.getAccessToken();
-        const response = await fetch(`${API_BASE_URL}/api/auth/profile`, {
+        const response = await fetch(`${API}/auth/profile`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await response.json();
@@ -249,7 +250,7 @@ const api = {
     // Update Profile
     updateProfile: async (profileData) => {
         const token = tokenManager.getAccessToken();
-        const response = await fetch(`${API_BASE_URL}/api/auth/profile`, {
+        const response = await fetch(`${API}/auth/profile`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json',
@@ -267,7 +268,7 @@ const api = {
         const token = tokenManager.getAccessToken();
         
         // 1. Get presigned upload URL
-        const presignedResponse = await fetch(`${API_BASE_URL}/api/upload/presigned-upload`, {
+        const presignedResponse = await fetch(`${API}/upload/presigned-upload`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -289,13 +290,13 @@ const api = {
         if (!uploadResponse.ok) throw new Error('Failed to upload photo');
 
         // 3. Return the public proxy URL
-        return `${API_BASE_URL}/api/upload/public-photo/${encodeURIComponent(presignedData.data.key)}`;
+        return `${API}/upload/public-photo/${encodeURIComponent(presignedData.data.key)}`;
     },
 
     // Change Password
     changePassword: async (currentPassword, newPassword) => {
         const token = tokenManager.getAccessToken();
-        const response = await fetch(`${API_BASE_URL}/api/auth/change-password`, {
+        const response = await fetch(`${API}/auth/change-password`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json',
@@ -317,7 +318,7 @@ const api = {
         /* REAL API CALL:
         const token = tokenManager.getAccessToken();
         const queryParams = new URLSearchParams(params);
-        const response = await fetch(`${API_BASE_URL}/api/auth/users?${queryParams}`, {
+        const response = await fetch(`${API}/auth/users?${queryParams}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await response.json();
@@ -361,7 +362,7 @@ const api = {
 
         /* REAL API CALL:
         const token = tokenManager.getAccessToken();
-        const response = await fetch(`${API_BASE_URL}/api/auth/users/${userId}/status`, {
+        const response = await fetch(`${API}/auth/users/${userId}/status`, {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
@@ -391,7 +392,7 @@ const api = {
     // Create record
     createRecord: async (recordData) => {
         const token = tokenManager.getAccessToken();
-        const response = await fetch(`${API_BASE_URL}/api/records/`, {
+        const response = await fetch(`${API}/records/`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -408,7 +409,7 @@ const api = {
     getPatientRecords: async (patientId, params = {}) => {
         const token = tokenManager.getAccessToken();
         const queryParams = new URLSearchParams(params);
-        const response = await fetch(`${API_BASE_URL}/api/records/${patientId}?${queryParams}`, {
+        const response = await fetch(`${API}/records/${patientId}?${queryParams}`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await response.json();
@@ -419,7 +420,7 @@ const api = {
     // Get single record
     getRecord: async (recordId) => {
         const token = tokenManager.getAccessToken();
-        const response = await fetch(`${API_BASE_URL}/api/records/view/${recordId}`, {
+        const response = await fetch(`${API}/records/view/${recordId}`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await response.json();
@@ -433,7 +434,7 @@ const api = {
 
         /* REAL API CALL:
         const token = tokenManager.getAccessToken();
-        const response = await fetch(`${API_BASE_URL}/api/records/${recordId}`, {
+        const response = await fetch(`${API}/records/${recordId}`, {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
@@ -466,7 +467,7 @@ const api = {
 
         /* REAL API CALL:
         const token = tokenManager.getAccessToken();
-        const response = await fetch(`${API_BASE_URL}/api/records/${recordId}`, {
+        const response = await fetch(`${API}/records/${recordId}`, {
           method: 'DELETE',
           headers: { 'Authorization': `Bearer ${token}` }
         });
@@ -492,7 +493,7 @@ const api = {
 
         /* REAL API CALL:
         const token = tokenManager.getAccessToken();
-        const response = await fetch(`${API_BASE_URL}/api/records/${recordId}/share`, {
+        const response = await fetch(`${API}/records/${recordId}/share`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -525,7 +526,7 @@ const api = {
 
         /* REAL API CALL:
         const token = tokenManager.getAccessToken();
-        const response = await fetch(`${API_BASE_URL}/api/records/${recordId}/share/${userId}`, {
+        const response = await fetch(`${API}/records/${recordId}/share/${userId}`, {
           method: 'DELETE',
           headers: { 'Authorization': `Bearer ${token}` }
         });
@@ -554,7 +555,7 @@ const api = {
         /* REAL API CALL:
         const token = tokenManager.getAccessToken();
         const queryParams = new URLSearchParams(params);
-        const response = await fetch(`${API_BASE_URL}/api/records/shared-with-me?${queryParams}`, {
+        const response = await fetch(`${API}/records/shared-with-me?${queryParams}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await response.json();
@@ -596,7 +597,7 @@ const api = {
     // Get all users (Admin only)
     getAllUsers: async () => {
         const token = tokenManager.getAccessToken();
-        const response = await fetch(`${API_BASE_URL}/api/auth/users`, {
+        const response = await fetch(`${API}/auth/users`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await response.json();
@@ -607,7 +608,7 @@ const api = {
     // Get records by creator (for doctor dashboard)
     getRecordsByCreator: async (creatorId) => {
         const token = tokenManager.getAccessToken();
-        const response = await fetch(`${API_BASE_URL}/api/records/my-records`, {
+        const response = await fetch(`${API}/records/my-records`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await response.json();
@@ -618,7 +619,7 @@ const api = {
     // Get share-all links accessed by doctor (for Shared with Me)
     getSharedViaLinks: async () => {
         const token = tokenManager.getAccessToken();
-        const response = await fetch(`${API_BASE_URL}/api/records/shared-via-links`, {
+        const response = await fetch(`${API}/records/shared-via-links`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await response.json();
@@ -632,7 +633,7 @@ const api = {
     requestAccess: async (patientEmail, message = '') => {
         const token = tokenManager.getAccessToken();
         // Use verify-patient endpoint (doctors/lab assistants can verify patient emails)
-        const findResponse = await fetch(`${API_BASE_URL}/api/auth/verify-patient?email=${patientEmail}`, {
+        const findResponse = await fetch(`${API}/auth/verify-patient?email=${patientEmail}`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         const findData = await findResponse.json();
@@ -643,7 +644,7 @@ const api = {
         }
 
         const patientId = findData.data.user._id;
-        const response = await fetch(`${API_BASE_URL}/api/access-requests/`, {
+        const response = await fetch(`${API}/access-requests/`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -664,7 +665,7 @@ const api = {
     getPendingRequests: async (params = {}) => {
         const token = tokenManager.getAccessToken();
         const queryParams = new URLSearchParams(params);
-        const response = await fetch(`${API_BASE_URL}/api/access-requests/pending?${queryParams}`, {
+        const response = await fetch(`${API}/access-requests/pending?${queryParams}`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await response.json();
@@ -676,7 +677,7 @@ const api = {
     getGrantedAccess: async (params = {}) => {
         const token = tokenManager.getAccessToken();
         const queryParams = new URLSearchParams(params);
-        const response = await fetch(`${API_BASE_URL}/api/access-requests/granted-access?${queryParams}`, {
+        const response = await fetch(`${API}/access-requests/granted-access?${queryParams}`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await response.json();
@@ -687,7 +688,7 @@ const api = {
     // Respond to access request (Patient approves/denies)
     respondToRequest: async (requestId, action) => {
         const token = tokenManager.getAccessToken();
-        const response = await fetch(`${API_BASE_URL}/api/access-requests/${requestId}/respond`, {
+        const response = await fetch(`${API}/access-requests/${requestId}/respond`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json',
@@ -703,7 +704,7 @@ const api = {
     // Revoke access (Patient revokes granted access)
     revokeAccess: async (requestId, timing = 'immediate') => {
         const token = tokenManager.getAccessToken();
-        const response = await fetch(`${API_BASE_URL}/api/access-requests/${requestId}/revoke`, {
+        const response = await fetch(`${API}/access-requests/${requestId}/revoke`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json',
@@ -720,7 +721,7 @@ const api = {
     getMyRequests: async (params = {}) => {
         const token = tokenManager.getAccessToken();
         const queryParams = new URLSearchParams(params);
-        const response = await fetch(`${API_BASE_URL}/api/access-requests/my-requests?${queryParams}`, {
+        const response = await fetch(`${API}/access-requests/my-requests?${queryParams}`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await response.json();
@@ -736,7 +737,7 @@ const api = {
     // Cancel access request (Doctor cancels pending request)
     cancelAccessRequest: async (requestId) => {
         const token = tokenManager.getAccessToken();
-        const response = await fetch(`${API_BASE_URL}/api/access-requests/${requestId}`, {
+        const response = await fetch(`${API}/access-requests/${requestId}`, {
             method: 'DELETE',
             headers: { 'Authorization': `Bearer ${token}` }
         });
@@ -750,7 +751,7 @@ const api = {
     // Get presigned upload URL
     getPresignedUploadUrl: async ({ filename, contentType, patientId }) => {
         const token = tokenManager.getAccessToken();
-        const response = await fetch(`${API_BASE_URL}/api/upload/presigned-upload`, {
+        const response = await fetch(`${API}/upload/presigned-upload`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -779,7 +780,7 @@ const api = {
     // Get presigned download URL
     getPresignedDownloadUrl: async (fileKey, recordId) => {
         const token = tokenManager.getAccessToken();
-        const response = await fetch(`${API_BASE_URL}/api/upload/presigned-download`, {
+        const response = await fetch(`${API}/upload/presigned-download`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -795,7 +796,7 @@ const api = {
     // Check if file exists in R2
     checkFileExists: async (fileKey) => {
         const token = tokenManager.getAccessToken();
-        const response = await fetch(`${API_BASE_URL}/api/upload/check-file/${encodeURIComponent(fileKey)}`, {
+        const response = await fetch(`${API}/upload/check-file/${encodeURIComponent(fileKey)}`, {
             method: 'GET',
             headers: {
                 'Authorization': `Bearer ${token}`
@@ -809,7 +810,7 @@ const api = {
     // Add file to medical record
     addFileToRecord: async (recordId, fileData) => {
         const token = tokenManager.getAccessToken();
-        const response = await fetch(`${API_BASE_URL}/api/records/${recordId}/files`, {
+        const response = await fetch(`${API}/records/${recordId}/files`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -825,7 +826,7 @@ const api = {
     // Generate share-all token
     generateShareAllToken: async (duration = '24h') => {
         const token = tokenManager.getAccessToken();
-        const response = await fetch(`${API_BASE_URL}/api/records/share-all`, {
+        const response = await fetch(`${API}/records/share-all`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -840,7 +841,7 @@ const api = {
 
     // Get records by share token (public - no auth required)
     getRecordsByShareToken: async (token) => {
-        const response = await fetch(`${API_BASE_URL}/api/records/shared/${token}`);
+        const response = await fetch(`${API}/records/shared/${token}`);
         const data = await response.json();
         if (!response.ok) throw new Error(data.message);
         return data;
@@ -859,7 +860,7 @@ const api = {
             if (params.email) queryParams.append('email', params.email);
             if (params.phoneNumber) queryParams.append('phoneNumber', params.phoneNumber);
 
-            const response = await fetch(`${API_BASE_URL}/api/auth/verify-patient?${queryParams.toString()}`, {
+            const response = await fetch(`${API}/auth/verify-patient?${queryParams.toString()}`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             const data = await response.json();
@@ -877,7 +878,7 @@ const api = {
 
         // Admin-only: Get all users
         const queryParams = new URLSearchParams(params);
-        const response = await fetch(`${API_BASE_URL}/api/auth/users?${queryParams}`, {
+        const response = await fetch(`${API}/auth/users?${queryParams}`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await response.json();
@@ -888,7 +889,7 @@ const api = {
     // Update user status (Admin only)
     updateUserStatus: async (userId, isActive) => {
         const token = tokenManager.getAccessToken();
-        const response = await fetch(`${API_BASE_URL}/api/auth/users/${userId}/status`, {
+        const response = await fetch(`${API}/auth/users/${userId}/status`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json',
@@ -904,7 +905,7 @@ const api = {
     // Update user details (Admin only)
     updateUser: async (userId, userData) => {
         const token = tokenManager.getAccessToken();
-        const response = await fetch(`${API_BASE_URL}/api/auth/users/${userId}`, {
+        const response = await fetch(`${API}/auth/users/${userId}`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json',
@@ -922,7 +923,7 @@ const api = {
     // Check if patient can upload records (10-day window)
     checkUploadEligibility: async () => {
         const token = tokenManager.getAccessToken();
-        const response = await fetch(`${API_BASE_URL}/api/records/upload-eligibility`, {
+        const response = await fetch(`${API}/records/upload-eligibility`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await response.json();
@@ -933,7 +934,7 @@ const api = {
     // Create record (Doctor/Lab Assistant)
     createRecord: async (recordData) => {
         const token = tokenManager.getAccessToken();
-        const response = await fetch(`${API_BASE_URL}/api/records`, {
+        const response = await fetch(`${API}/records`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -951,7 +952,7 @@ const api = {
     // Get blockchain audit trail for a record
     getBlockchainAudit: async (recordId) => {
         const token = tokenManager.getAccessToken();
-        const response = await fetch(`${API_BASE_URL}/api/blockchain/audit/${recordId}`, {
+        const response = await fetch(`${API}/blockchain/audit/${recordId}`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await response.json();
@@ -962,7 +963,7 @@ const api = {
     // Verify record integrity against blockchain
     verifyRecordIntegrity: async (recordId) => {
         const token = tokenManager.getAccessToken();
-        const response = await fetch(`${API_BASE_URL}/api/blockchain/verify/${recordId}`, {
+        const response = await fetch(`${API}/blockchain/verify/${recordId}`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await response.json();
@@ -973,7 +974,7 @@ const api = {
     // Get blockchain statistics
     getBlockchainStats: async () => {
         const token = tokenManager.getAccessToken();
-        const response = await fetch(`${API_BASE_URL}/api/blockchain/stats`, {
+        const response = await fetch(`${API}/blockchain/stats`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await response.json();
@@ -986,7 +987,7 @@ const api = {
     // Get patients eligible for self-upload (10-day window)
     getEligibleUploaders: async () => {
         const token = tokenManager.getAccessToken();
-        const response = await fetch(`${API_BASE_URL}/api/auth/users/eligible-uploaders`, {
+        const response = await fetch(`${API}/auth/users/eligible-uploaders`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await response.json();
@@ -997,7 +998,7 @@ const api = {
     // Get real-time system logs for admin dashboard
     getSystemLogs: async () => {
         const token = tokenManager.getAccessToken();
-        const response = await fetch(`${API_BASE_URL}/api/admin/logs`, {
+        const response = await fetch(`${API}/admin/logs`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await response.json();

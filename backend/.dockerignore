@@ -1,0 +1,9 @@
+node_modules
+.git
+.env
+*.md
+blockchain
+chaincode
+notification-service
+fabric
+scripts

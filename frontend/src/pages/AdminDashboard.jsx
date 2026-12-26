@@ -27,11 +27,17 @@ const AdminDashboard = () => {
     const loadAuditLogs = async () => {
         try {
             setLoading(true);
-            // Simulated audit logs - in production, this would come from backend
-            const mockLogs = generateMockAuditLogs();
-            const filteredLogs = filterLogs(mockLogs, filter);
+            const realLogs = await api.getSystemLogs();
+            
+            // Log timestamps come as strings from backend, ensure they are Date objects for filtering
+            const processedLogs = realLogs.map(log => ({
+                ...log,
+                timestamp: new Date(log.timestamp)
+            }));
+
+            const filteredLogs = filterLogs(processedLogs, filter);
             setAuditLogs(filteredLogs);
-            calculateStats(mockLogs);
+            calculateStats(processedLogs);
         } catch (error) {
             console.error('Failed to load audit logs:', error);
         } finally {
@@ -39,26 +45,7 @@ const AdminDashboard = () => {
         }
     };
 
-    const generateMockAuditLogs = () => {
-        const actions = [
-            { type: 'success', action: 'User Login', user: 'Dr. John Smith', details: 'Successful authentication' },
-            { type: 'error', action: 'Failed Login Attempt', user: 'Unknown', details: 'Invalid credentials for email@example.com' },
-            { type: 'success', action: 'Record Created', user: 'Dr. Sarah Johnson', details: 'Created medical record for patient #1234' },
-            { type: 'error', action: 'Access Denied', user: 'Dr. Mike Brown', details: 'Attempted to access restricted patient data' },
-            { type: 'info', action: 'Password Reset', user: 'System', details: 'Password reset email sent to user@example.com' },
-            { type: 'success', action: 'User Registered', user: 'System', details: 'New patient account created' },
-            { type: 'error', action: 'Database Error', user: 'System', details: 'Connection timeout to database server' },
-            { type: 'success', action: 'Record Shared', user: 'Patient Jane Doe', details: 'Shared records with Dr. Smith' },
-            { type: 'warning', action: 'Rate Limit Exceeded', user: 'System', details: 'Too many requests from IP 192.168.1.100' },
-            { type: 'error', action: 'File Upload Failed', user: 'Dr. Emily Clark', details: 'File size exceeds maximum limit' },
-        ];
-
-        return actions.map((log, index) => ({
-            id: index + 1,
-            ...log,
-            timestamp: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000), // Random time within last week
-        })).sort((a, b) => b.timestamp - a.timestamp);
-    };
+    // Mock logs removed -- using real database logs now
 
     const filterLogs = (logs, filterType) => {
         if (filterType === 'all') return logs;
